@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Сапер / Minesweeper Classic</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 5px;
+            touch-action: pan-y;
+        }
+
+        .game-container {
+            background: #34495e;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            text-align: center;
+            border: 3px solid #2c3e50;
+            max-width: 100%;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #ecf0f1;
+            margin: 5px 0 10px 0;
+            font-size: clamp(1.5rem, 8vw, 2.2rem);
+            text-shadow: 2px 2px 0 #2c3e50;
+            letter-spacing: 2px;
+        }
+
+        .info-panel {
+            background: #2c3e50;
+            border-radius: 40px;
+            padding: 8px 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ecf0f1;
+            font-weight: bold;
+            font-size: clamp(1rem, 5vw, 1.3rem);
+            border: 2px solid #1e2b38;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .flag-counter {
+            background: #1e2b38;
+            padding: 5px 15px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flag-counter span {
+            font-size: clamp(1.2rem, 6vw, 1.6rem);
+            color: #f1c40f;
+        }
+
+        .restart-btn {
+            background: #e67e22;
+            border: none;
+            color: white;
+            font-size: clamp(1.5rem, 7vw, 1.8rem);
+            line-height: 1;
+            padding: 5px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.1s;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #b45d1a;
+            min-width: 60px;
+            -webkit-appearance: none;
+        }
+
+        .restart-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #b45d1a;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            background: #7f8c8d;
+            border: none;
+            color: white;
+            padding: 10px 0;
+            border-radius: 30px;
+            font-size: clamp(0.9rem, 4vw, 1rem);
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            border-bottom: 4px solid #5a6263;
+            flex: 1;
+            min-width: 70px;
+            max-width: 100px;
+            -webkit-appearance: none;
+        }
+
+        .difficulty-btn.active {
+            background: #2ecc71;
+            border-bottom-color: #27ae60;
+        }
+
+        .difficulty-btn:active {
+            transform: scale(0.95);
+        }
+
+        .game-board {
+            display: inline-grid;
+            gap: 1px;
+            background: #7f8c8d;
+            padding: 3px;
+            border-radius: 8px;
+            border: 3px solid #2c3e50;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .cell {
+            width: clamp(30px, 9vw, 40px);
+            height: clamp(30px, 9vw, 40px);
+            background: #b0c4de;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: clamp(0.9rem, 5vw, 1.2rem);
+            cursor: pointer;
+            box-shadow: inset -1px -1px 3px rgba(0,0,0,0.3), inset 1px 1px 3px rgba(255,255,255,0.5);
+            transition: 0.05s;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .cell:active {
+            transform: scale(0.92);
+            background: #9aaec2;
+        }
+
+        .cell.open {
+            background: #d3d3d3;
+            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.2);
+            border: 1px solid #a9a9a9;
+        }
+
+        .cell.open:active {
+            transform: scale(0.95);
+        }
+
+        .cell.flag::before {
+            content: "🚩";
+            font-size: clamp(1rem, 6vw, 1.5rem);
+        }
+
+        .cell.mine {
+            background: #e74c3c;
+        }
+
+        .cell.mine::before {
+            content: "💣";
+            font-size: clamp(1rem, 6vw, 1.5rem);
+        }
+
+        .cell.mine.exploded {
+            background: #c0392b;
+            box-shadow: 0 0 15px red;
+        }
+
+        .mobile-instruction {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 8px;
+            border-radius: 20px;
+            margin: 10px 0 5px 0;
+            font-size: clamp(0.8rem, 4vw, 0.9rem);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tap-icon, .hold-icon {
+            background: #34495e;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: clamp(1.2rem, 6vw, 1.5rem);
+            font-weight: bold;
+            color: #f1c40f;
+            text-shadow: 2px 2px 0 #2c3e50;
+            min-height: 2.5rem;
+        }
+
+        footer {
+            margin-top: 10px;
+            color: #ecf0f1;
+            font-size: clamp(0.7rem, 3.5vw, 0.9rem);
+        }
+
+        @media (max-width: 400px) {
+            .cell {
+                width: 28px;
+                height: 28px;
+            }
+            
+            .difficulty-selector {
+                gap: 4px;
+            }
+            
+            .difficulty-btn {
+                padding: 8px 0;
+                min-width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>💣 САПЁР</h1>
+
+        <div class="info-panel">
+            <div class="flag-counter">
+                <span>🚩</span>
+                <span id="flags-count">0</span>
+            </div>
+            <button class="restart-btn" id="restart-btn">↻</button>
+        </div>
+
+        <div class="difficulty-selector">
+            <button class="difficulty-btn active" data-difficulty="easy">9x9</button>
+            <button class="difficulty-btn" data-difficulty="medium">16x16</button>
+            <button class="difficulty-btn" data-difficulty="hard">16x30</button>
+        </div>
+
+        <div class="mobile-instruction">
+            <div class="instruction-item">
+                <span class="tap-icon">👆</span>
+                <span>Открыть</span>
+            </div>
+            <div class="instruction-item">
+                <span class="hold-icon">👆⏱️</span>
+                <span>Зажать (флаг)</span>
+            </div>
+        </div>
+
+        <div id="board" class="game-board"></div>
+
+        <div id="message" class="message"></div>
+        <footer>Тап - открыть • Зажать 0.3с - флаг</footer>
+    </div>
+
+    <script>
+        (function() {
+            // --- Конфигурация ---
+            const DIFFICULTY = {
+                easy: { rows: 9, cols: 9, mines: 10 },
+                medium: { rows: 16, cols: 16, mines: 40 },
+                hard: { rows: 16, cols: 30, mines: 99 }
+            };
+
+            // --- Состояние игры ---
+            let board = [];
+            let rows = 9;
+            let cols = 9;
+            let totalMines = 10;
+            let gameActive = true;
+            let gameWon = false;
+            let flagsPlaced = 0;
+            let cellsRevealed = 0;
+
+            // --- Для мобильного управления ---
+            let touchTimer = null;
+            const LONG_PRESS_DURATION = 300;
+            let currentTouchCell = null;
+
+            // --- DOM элементы ---
+            const boardElement = document.getElementById('board');
+            const flagsCountSpan = document.getElementById('flags-count');
+            const messageDiv = document.getElementById('message');
+            const restartBtn = document.getElementById('restart-btn');
+            const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+
+            // --- Класс ячейки ---
+            class Cell {
+                constructor(row, col) {
+                    this.row = row;
+                    this.col = col;
+                    this.isMine = false;
+                    this.isRevealed = false;
+                    this.isFlagged = false;
+                    this.neighborMines = 0;
+                }
+            }
+
+            // --- Инициализация новой игры ---
+            function initGame(difficultyKey = 'easy') {
+                const config = DIFFICULTY[difficultyKey];
+                rows = config.rows;
+                cols = config.cols;
+                totalMines = config.mines;
+
+                gameActive = true;
+                gameWon = false;
+                flagsPlaced = 0;
+                cellsRevealed = 0;
+                flagsCountSpan.textContent = flagsPlaced;
+                messageDiv.textContent = '';
+
+                board = [];
+                for (let r = 0; r < rows; r++) {
+                    board[r] = [];
+                    for (let c = 0; c < cols; c++) {
+                        board[r][c] = new Cell(r, c);
+                    }
+                }
+
+                placeMines();
+                calculateNeighbors();
+                renderBoard();
+                boardElement.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            }
+
+            // --- Расстановка мин ---
+            function placeMines() {
+                let minesPlaced = 0;
+                while (minesPlaced < totalMines) {
+                    const r = Math.floor(Math.random() * rows);
+                    const c = Math.floor(Math.random() * cols);
+                    if (!board[r][c].isMine) {
+                        board[r][c].isMine = true;
+                        minesPlaced++;
+                    }
+                }
+            }
+
+            // --- Подсчет соседей ---
+            function calculateNeighbors() {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (board[r][c].isMine) continue;
+                        let count = 0;
+                        for (let dr = -1; dr <= 1; dr++) {
+                            for (let dc = -1; dc <= 1; dc++) {
+                                if (dr === 0 && dc === 0) continue;
+                                const nr = r + dr;
+                                const nc = c + dc;
+                                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc].isMine) {
+                                    count++;
+                                }
+                            }
+                        }
+                        board[r][c].neighborMines = count;
+                    }
+                }
+            }
+
+            // --- Рекурсивное открытие пустых клеток ---
+            function revealEmptyCells(startRow, startCol) {
+                const queue = [{ row: startRow, col: startCol }];
+                const visited = new Set();
+
+                while (queue.length > 0) {
+                    const { row, col } = queue.shift();
+                    const key = `${row},${col}`;
+                    
+                    if (visited.has(key)) continue;
+                    const cell = board[row][col];
+                    
+                    if (cell.isRevealed || cell.isMine || cell.isFlagged) continue;
+
+                    cell.isRevealed = true;
+                    cellsRevealed++;
+                    visited.add(key);
+
+                    if (cell.neighborMines === 0) {
+                        for (let dr = -1; dr <= 1; dr++) {
+                            for (let dc = -1; dc <= 1; dc++) {
+                                if (dr === 0 && dc === 0) continue;
+                                const nr = row + dr;
+                                const nc = col + dc;
+                                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                                    const neighborCell = board[nr][nc];
+                                    if (!neighborCell.isRevealed && !neighborCell.isMine && !neighborCell.isFlagged) {
+                                        const neighborKey = `${nr},${nc}`;
+                                        if (!visited.has(neighborKey) && !queue.some(item => item.row === nr && item.col === nc)) {
+                                            queue.push({ row: nr, col: nc });
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- Открытие клетки ---
+            function revealCell(row, col) {
+                if (!gameActive || gameWon) return;
+                const cell = board[row][col];
+                
+                if (cell.isRevealed || cell.isFlagged) return;
+
+                if (cell.isMine) {
+                    gameActive = false;
+                    gameWon = false;
+                    revealAllMines();
+                    messageDiv.textContent = '💥 БАБАХ! 💥';
+                    renderBoard();
+                    return;
+                }
+
+                revealEmptyCells(row, col);
+                checkWinCondition();
+                renderBoard();
+            }
+
+            // --- Переключение флага ---
+            function toggleFlag(row, col) {
+                if (!gameActive || gameWon) return;
+                const cell = board[row][col];
+                
+                if (cell.isRevealed) return;
+
+                if (!cell.isFlagged) {
+                    if (flagsPlaced < totalMines) {
+                        cell.isFlagged = true;
+                        flagsPlaced++;
+                    } else {
+                        return;
+                    }
+                } else {
+                    cell.isFlagged = false;
+                    flagsPlaced--;
+                }
+
+                flagsCountSpan.textContent = flagsPlaced;
+                checkWinCondition();
+                renderBoard();
+            }
+
+            // --- Проверка победы ---
+            function checkWinCondition() {
+                if (!gameActive || gameWon) return;
+
+                const totalSafeCells = rows * cols - totalMines;
+                if (cellsRevealed === totalSafeCells) {
+                    gameActive = false;
+                    gameWon = true;
+                    messageDiv.textContent = '🎉 ПОБЕДА! 🎉';
+                    
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            if (board[r][c].isMine && !board[r][c].isFlagged) {
+                                board[r][c].isFlagged = true;
+                            }
+                        }
+                    }
+                    flagsPlaced = totalMines;
+                    flagsCountSpan.textContent = flagsPlaced;
+                    renderBoard();
+                    return;
+                }
+
+                let correctlyFlagged = 0;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (board[r][c].isMine && board[r][c].isFlagged) correctlyFlagged++;
+                    }
+                }
+                
+                if (correctlyFlagged === totalMines && flagsPlaced === totalMines) {
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            if (!board[r][c].isMine && !board[r][c].isRevealed) {
+                                board[r][c].isRevealed = true;
+                            }
+                        }
+                    }
+                    gameActive = false;
+                    gameWon = true;
+                    messageDiv.textContent = '🎉 ПОБЕДА! 🎉';
+                    renderBoard();
+                }
+            }
+
+            // --- Показать все мины ---
+            function revealAllMines() {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (board[r][c].isMine) {
+                            board[r][c].isRevealed = true;
+                        }
+                    }
+                }
+            }
+
+            // --- Отрисовка поля ---
+            function renderBoard() {
+                boardElement.innerHTML = '';
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const cell = board[r][c];
+                        const cellDiv = document.createElement('div');
+                        cellDiv.className = 'cell';
+                        cellDiv.dataset.row = r;
+                        cellDiv.dataset.col = c;
+
+                        if (cell.isRevealed) {
+                            cellDiv.classList.add('open');
+                            if (cell.isMine) {
+                                cellDiv.classList.add('mine');
+                                if (!gameActive && !gameWon) {
+                                    cellDiv.classList.add('exploded');
+                                }
+                            } else {
+                                if (cell.neighborMines > 0) {
+                                    cellDiv.textContent = cell.neighborMines;
+                                    if (cell.neighborMines === 1) cellDiv.style.color = 'blue';
+                                    else if (cell.neighborMines === 2) cellDiv.style.color = 'green';
+                                    else if (cell.neighborMines === 3) cellDiv.style.color = 'red';
+                                    else if (cell.neighborMines === 4) cellDiv.style.color = 'purple';
+                                    else cellDiv.style.color = 'darkred';
+                                }
+                            }
+                        } else {
+                            if (cell.isFlagged) {
+                                cellDiv.classList.add('flag');
+                            }
+                        }
+
+                        if (!gameActive || gameWon) {
+                            cellDiv.style.pointerEvents = 'none';
+                        }
+
+                        setupTouchHandlers(cellDiv);
+                        boardElement.appendChild(cellDiv);
+                    }
+                }
+            }
+
+            // --- Настройка обработчиков ---
+            function setupTouchHandlers(cellDiv) {
+                cellDiv.addEventListener('touchstart', handleTouchStart, { passive: true });
+                cellDiv.addEventListener('touchend', handleTouchEnd);
+                cellDiv.addEventListener('touchcancel', handleTouchCancel);
+                cellDiv.addEventListener('touchmove', handleTouchMove, { passive: true });
+                cellDiv.addEventListener('click', handleClick);
+                cellDiv.addEventListener('contextmenu', handleContextMenu);
+            }
+
+            // --- Обработчики касаний ---
+            function handleTouchStart(e) {
+                e.preventDefault();
+                const cellDiv = e.currentTarget;
+                
+                if (touchTimer) {
+                    clearTimeout(touchTimer);
+                }
+                
+                currentTouchCell = cellDiv;
+                cellDiv.style.transform = 'scale(0.92)';
+                
+                touchTimer = setTimeout(() => {
+                    if (currentTouchCell === cellDiv && gameActive && !gameWon) {
+                        if (navigator.vibrate) {
+                            navigator.vibrate(50);
+                        }
+                        
+                        const row = parseInt(cellDiv.dataset.row);
+                        const col = parseInt(cellDiv.dataset.col);
+                        toggleFlag(row, col);
+                        
+                        cellDiv.style.transform = '';
+                        touchTimer = null;
+                        currentTouchCell = null;
+                    }
+                }, LONG_PRESS_DURATION);
+            }
+
+            function handleTouchEnd(e) {
+                e.preventDefault();
+                const cellDiv = e.currentTarget;
+                
+                cellDiv.style.transform = '';
+                
+                if (touchTimer) {
+                    clearTimeout(touchTimer);
+                    touchTimer = null;
+                    
+                    if (currentTouchCell === cellDiv && gameActive && !gameWon) {
+                        const row = parseInt(cellDiv.dataset.row);
+                        const col = parseInt(cellDiv.dataset.col);
+                        revealCell(row, col);
+                    }
+                }
+                
+                currentTouchCell = null;
+            }
+
+            function handleTouchCancel(e) {
+                if (touchTimer) {
+                    clearTimeout(touchTimer);
+                    touchTimer = null;
+                }
+                
+                const cellDiv = e.currentTarget;
+                cellDiv.style.transform = '';
+                currentTouchCell = null;
+            }
+
+            function handleTouchMove(e) {
+                if (touchTimer) {
+                    clearTimeout(touchTimer);
+                    touchTimer = null;
+                }
+                
+                const cellDiv = e.currentTarget;
+                cellDiv.style.transform = '';
+                currentTouchCell = null;
+            }
+
+            // --- Обработчики для мыши ---
+            function handleClick(e) {
+                if (!gameActive || gameWon) return;
+                
+                const cellDiv = e.currentTarget;
+                const row = parseInt(cellDiv.dataset.row);
+                const col = parseInt(cellDiv.dataset.col);
+                revealCell(row, col);
+            }
+
+            function handleContextMenu(e) {
+                e.preventDefault();
+                
+                if (!gameActive || gameWon) return;
+                
+                const cellDiv = e.currentTarget;
+                const row = parseInt(cellDiv.dataset.row);
+                const col = parseInt(cellDiv.dataset.col);
+                toggleFlag(row, col);
+            }
+
+            // --- Обработчики кнопок ---
+            restartBtn.addEventListener('click', () => {
+                const activeDifficulty = document.querySelector('.difficulty-btn.active');
+                const diff = activeDifficulty ? activeDifficulty.dataset.difficulty : 'easy';
+                initGame(diff);
+            });
+
+            difficultyBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    difficultyBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    initGame(btn.dataset.difficulty);
+                });
+            });
+
+            boardElement.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            initGame('easy');
+        })();
+    </script>
+</body>
+</html>
