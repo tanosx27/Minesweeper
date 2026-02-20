@@ -3,13 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Сапер / Minesweeper Classic</title>
+    <title>Сапер / Minesweeper</title>
     <style>
         * {
             box-sizing: border-box;
-            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
+        }
+
+        /* Пиксельные шрифты */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        @font-face {
+            font-family: 'Pixelated';
+            src: url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
         }
 
         body {
@@ -21,54 +30,63 @@
             margin: 0;
             padding: 5px;
             touch-action: pan-y;
+            font-family: 'Press Start 2P', 'VT323', 'Courier New', monospace;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
         }
 
         .game-container {
             background: #34495e;
-            border-radius: 20px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
-            padding: 15px;
+            border-radius: 0px; /* Убираем скругления для пиксельности */
+            box-shadow: 0 10px 0 #2c3e50;
+            padding: 20px 15px;
             text-align: center;
-            border: 3px solid #2c3e50;
+            border: 4px solid #2c3e50;
             max-width: 100%;
             width: fit-content;
             margin: 0 auto;
+            image-rendering: pixelated;
         }
 
         h1 {
             color: #ecf0f1;
-            margin: 5px 0 10px 0;
-            font-size: clamp(1.5rem, 8vw, 2.2rem);
-            text-shadow: 2px 2px 0 #2c3e50;
+            margin: 0 0 20px 0;
+            font-size: clamp(1.2rem, 6vw, 1.8rem);
+            text-shadow: 4px 4px 0 #2c3e50;
             letter-spacing: 2px;
+            font-family: 'Press Start 2P', cursive;
+            line-height: 1.5;
+            word-break: break-word;
         }
 
         .info-panel {
             background: #2c3e50;
-            border-radius: 40px;
-            padding: 8px 15px;
-            margin-bottom: 15px;
+            border-radius: 0px;
+            padding: 15px;
+            margin-bottom: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             color: #ecf0f1;
             font-weight: bold;
-            font-size: clamp(1rem, 5vw, 1.3rem);
-            border: 2px solid #1e2b38;
-            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+            font-size: clamp(0.8rem, 4vw, 1rem);
+            border: 4px solid #1e2b38;
+            box-shadow: inset 0 -4px 0 #1e2b38;
+            font-family: 'Press Start 2P', monospace;
         }
 
         .flag-counter {
             background: #1e2b38;
-            padding: 5px 15px;
-            border-radius: 30px;
+            padding: 10px 15px;
+            border-radius: 0px;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            border: 2px solid #000;
         }
 
         .flag-counter span {
-            font-size: clamp(1.2rem, 6vw, 1.6rem);
+            font-size: clamp(1rem, 5vw, 1.2rem);
             color: #f1c40f;
         }
 
@@ -76,27 +94,29 @@
             background: #e67e22;
             border: none;
             color: white;
-            font-size: clamp(1.5rem, 7vw, 1.8rem);
+            font-size: clamp(1.2rem, 6vw, 1.5rem);
             line-height: 1;
-            padding: 5px 20px;
-            border-radius: 30px;
+            padding: 10px 20px;
+            border-radius: 0px;
             cursor: pointer;
-            transition: 0.1s;
+            transition: 0.05s;
             font-weight: bold;
-            box-shadow: 0 5px 0 #b45d1a;
+            font-family: 'Press Start 2P', monospace;
+            box-shadow: 0 6px 0 #b45d1a;
             min-width: 60px;
             -webkit-appearance: none;
+            border: 2px solid #000;
         }
 
         .restart-btn:active {
-            transform: translateY(5px);
-            box-shadow: 0 2px 0 #b45d1a;
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #b45d1a;
         }
 
         .difficulty-selector {
             display: flex;
-            gap: 8px;
-            margin-bottom: 15px;
+            gap: 5px;
+            margin-bottom: 20px;
             justify-content: center;
             flex-wrap: wrap;
         }
@@ -105,17 +125,21 @@
             background: #7f8c8d;
             border: none;
             color: white;
-            padding: 10px 0;
-            border-radius: 30px;
-            font-size: clamp(0.9rem, 4vw, 1rem);
+            padding: 12px 0;
+            border-radius: 0px;
+            font-size: clamp(0.7rem, 3.5vw, 0.8rem);
             font-weight: bold;
             cursor: pointer;
-            transition: 0.1s;
-            border-bottom: 4px solid #5a6263;
+            transition: 0.05s;
+            border-bottom: 6px solid #5a6263;
             flex: 1;
-            min-width: 70px;
-            max-width: 100px;
+            min-width: 80px;
+            max-width: 120px;
             -webkit-appearance: none;
+            font-family: 'Press Start 2P', monospace;
+            border-left: 2px solid #000;
+            border-right: 2px solid #000;
+            border-top: 2px solid #000;
         }
 
         .difficulty-btn.active {
@@ -124,57 +148,64 @@
         }
 
         .difficulty-btn:active {
-            transform: scale(0.95);
+            transform: translateY(4px);
+            border-bottom-width: 2px;
         }
 
         .game-board {
             display: inline-grid;
-            gap: 1px;
+            gap: 2px;
             background: #7f8c8d;
-            padding: 3px;
-            border-radius: 8px;
-            border: 3px solid #2c3e50;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            padding: 4px;
+            border-radius: 0px;
+            border: 4px solid #2c3e50;
+            box-shadow: inset 0 0 0 2px #1e2b38;
             max-width: 100%;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+            image-rendering: pixelated;
         }
 
         .cell {
-            width: clamp(30px, 9vw, 40px);
-            height: clamp(30px, 9vw, 40px);
+            width: clamp(32px, 9vw, 40px);
+            height: clamp(32px, 9vw, 40px);
             background: #b0c4de;
-            border-radius: 4px;
+            border-radius: 0px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            font-size: clamp(0.9rem, 5vw, 1.2rem);
+            font-size: clamp(1rem, 5vw, 1.3rem);
             cursor: pointer;
-            box-shadow: inset -1px -1px 3px rgba(0,0,0,0.3), inset 1px 1px 3px rgba(255,255,255,0.5);
-            transition: 0.05s;
+            box-shadow: inset -3px -3px 0 rgba(0,0,0,0.3), inset 3px 3px 0 rgba(255,255,255,0.7);
+            transition: none;
             user-select: none;
             touch-action: manipulation;
+            font-family: 'Press Start 2P', monospace;
+            image-rendering: pixelated;
+            border: 1px solid #000;
         }
 
         .cell:active {
-            transform: scale(0.92);
+            transform: none; /* Убираем трансформацию при нажатии */
             background: #9aaec2;
+            box-shadow: inset 3px 3px 0 rgba(0,0,0,0.3), inset -3px -3px 0 rgba(255,255,255,0.7);
         }
 
         .cell.open {
             background: #d3d3d3;
-            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.2);
+            box-shadow: inset 3px 3px 0 rgba(0,0,0,0.2);
             border: 1px solid #a9a9a9;
         }
 
         .cell.open:active {
-            transform: scale(0.95);
+            transform: none;
         }
 
         .cell.flag::before {
             content: "🚩";
-            font-size: clamp(1rem, 6vw, 1.5rem);
+            font-size: clamp(1.2rem, 6vw, 1.6rem);
+            filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.5));
         }
 
         .cell.mine {
@@ -183,68 +214,87 @@
 
         .cell.mine::before {
             content: "💣";
-            font-size: clamp(1rem, 6vw, 1.5rem);
+            font-size: clamp(1.2rem, 6vw, 1.6rem);
         }
 
         .cell.mine.exploded {
             background: #c0392b;
-            box-shadow: 0 0 15px red;
+            box-shadow: 0 0 0 3px red;
         }
 
         .mobile-instruction {
             background: #2c3e50;
             color: #ecf0f1;
-            padding: 8px;
-            border-radius: 20px;
-            margin: 10px 0 5px 0;
-            font-size: clamp(0.8rem, 4vw, 0.9rem);
+            padding: 15px;
+            border-radius: 0px;
+            margin: 15px 0 10px 0;
+            font-size: clamp(0.6rem, 3vw, 0.7rem);
             display: flex;
             justify-content: center;
             gap: 20px;
             flex-wrap: wrap;
+            border: 4px solid #1e2b38;
+            font-family: 'Press Start 2P', monospace;
+            line-height: 1.5;
         }
 
         .instruction-item {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 8px;
         }
 
         .tap-icon, .hold-icon {
             background: #34495e;
-            padding: 5px 10px;
-            border-radius: 15px;
+            padding: 8px 12px;
+            border-radius: 0px;
             font-weight: bold;
+            border: 2px solid #000;
+            font-size: 1.2rem;
         }
 
         .message {
-            margin-top: 12px;
-            font-size: clamp(1.2rem, 6vw, 1.5rem);
+            margin-top: 15px;
+            font-size: clamp(0.9rem, 5vw, 1.2rem);
             font-weight: bold;
             color: #f1c40f;
-            text-shadow: 2px 2px 0 #2c3e50;
+            text-shadow: 3px 3px 0 #2c3e50;
             min-height: 2.5rem;
+            font-family: 'Press Start 2P', monospace;
+            line-height: 1.5;
         }
 
         footer {
-            margin-top: 10px;
+            margin-top: 15px;
             color: #ecf0f1;
-            font-size: clamp(0.7rem, 3.5vw, 0.9rem);
+            font-size: clamp(0.5rem, 2.5vw, 0.6rem);
+            font-family: 'Press Start 2P', monospace;
+            line-height: 1.5;
         }
 
         @media (max-width: 400px) {
             .cell {
-                width: 28px;
-                height: 28px;
+                width: 30px;
+                height: 30px;
             }
             
             .difficulty-selector {
-                gap: 4px;
+                gap: 3px;
             }
             
             .difficulty-btn {
-                padding: 8px 0;
-                min-width: 60px;
+                padding: 10px 0;
+                min-width: 70px;
+                font-size: 0.6rem;
+            }
+            
+            .instruction-item {
+                gap: 4px;
+            }
+            
+            .tap-icon, .hold-icon {
+                padding: 6px 8px;
+                font-size: 1rem;
             }
         }
     </style>
@@ -270,18 +320,18 @@
         <div class="mobile-instruction">
             <div class="instruction-item">
                 <span class="tap-icon">👆</span>
-                <span>Открыть</span>
+                <span>ТАП=ОТКРЫТЬ</span>
             </div>
             <div class="instruction-item">
                 <span class="hold-icon">👆⏱️</span>
-                <span>Зажать (флаг)</span>
+                <span>ЗАЖАТЬ=ФЛАГ</span>
             </div>
         </div>
 
         <div id="board" class="game-board"></div>
 
         <div id="message" class="message"></div>
-        <footer>Тап - открыть • Зажать 0.3с - флаг</footer>
+        <footer>PRESS START 2P • 2026</footer>
     </div>
 
     <script>
@@ -303,10 +353,11 @@
             let flagsPlaced = 0;
             let cellsRevealed = 0;
 
-            // --- Для мобильного управления ---
+            // --- Для мобильного управления (исправленная версия) ---
             let touchTimer = null;
-            const LONG_PRESS_DURATION = 300;
+            const LONG_PRESS_DURATION = 400; // Увеличил до 400ms для надежности
             let currentTouchCell = null;
+            let longPressTriggered = false; // Флаг, было ли долгое нажатие
 
             // --- DOM элементы ---
             const boardElement = document.getElementById('board');
@@ -573,41 +624,43 @@
                 }
             }
 
-            // --- Настройка обработчиков ---
+            // --- ИСПРАВЛЕННЫЕ обработчики касаний ---
             function setupTouchHandlers(cellDiv) {
                 cellDiv.addEventListener('touchstart', handleTouchStart, { passive: true });
                 cellDiv.addEventListener('touchend', handleTouchEnd);
                 cellDiv.addEventListener('touchcancel', handleTouchCancel);
-                cellDiv.addEventListener('touchmove', handleTouchMove, { passive: true });
+                cellDiv.addEventListener('touchmove', handleTouchMove);
                 cellDiv.addEventListener('click', handleClick);
                 cellDiv.addEventListener('contextmenu', handleContextMenu);
             }
 
-            // --- Обработчики касаний ---
             function handleTouchStart(e) {
                 e.preventDefault();
                 const cellDiv = e.currentTarget;
                 
+                // Сбрасываем флаги
                 if (touchTimer) {
                     clearTimeout(touchTimer);
                 }
                 
+                longPressTriggered = false;
                 currentTouchCell = cellDiv;
-                cellDiv.style.transform = 'scale(0.92)';
+                
+                // Визуальная обратная связь
+                cellDiv.style.backgroundColor = '#9aaec2';
+                cellDiv.style.boxShadow = 'inset 3px 3px 0 rgba(0,0,0,0.3), inset -3px -3px 0 rgba(255,255,255,0.7)';
                 
                 touchTimer = setTimeout(() => {
                     if (currentTouchCell === cellDiv && gameActive && !gameWon) {
+                        longPressTriggered = true;
+                        
                         if (navigator.vibrate) {
-                            navigator.vibrate(50);
+                            navigator.vibrate(30);
                         }
                         
                         const row = parseInt(cellDiv.dataset.row);
                         const col = parseInt(cellDiv.dataset.col);
                         toggleFlag(row, col);
-                        
-                        cellDiv.style.transform = '';
-                        touchTimer = null;
-                        currentTouchCell = null;
                     }
                 }, LONG_PRESS_DURATION);
             }
@@ -616,42 +669,53 @@
                 e.preventDefault();
                 const cellDiv = e.currentTarget;
                 
-                cellDiv.style.transform = '';
+                // Возвращаем нормальный стиль
+                cellDiv.style.backgroundColor = '';
+                cellDiv.style.boxShadow = '';
                 
                 if (touchTimer) {
                     clearTimeout(touchTimer);
                     touchTimer = null;
-                    
-                    if (currentTouchCell === cellDiv && gameActive && !gameWon) {
-                        const row = parseInt(cellDiv.dataset.row);
-                        const col = parseInt(cellDiv.dataset.col);
-                        revealCell(row, col);
-                    }
+                }
+                
+                // Если долгое нажатие НЕ было вызвано, И игра активна, И клетка та же - открываем
+                if (!longPressTriggered && currentTouchCell === cellDiv && gameActive && !gameWon) {
+                    const row = parseInt(cellDiv.dataset.row);
+                    const col = parseInt(cellDiv.dataset.col);
+                    revealCell(row, col);
                 }
                 
                 currentTouchCell = null;
+                longPressTriggered = false;
             }
 
             function handleTouchCancel(e) {
+                const cellDiv = e.currentTarget;
+                
                 if (touchTimer) {
                     clearTimeout(touchTimer);
                     touchTimer = null;
                 }
                 
-                const cellDiv = e.currentTarget;
-                cellDiv.style.transform = '';
+                cellDiv.style.backgroundColor = '';
+                cellDiv.style.boxShadow = '';
                 currentTouchCell = null;
+                longPressTriggered = false;
             }
 
             function handleTouchMove(e) {
+                // Если палец двигается, отменяем долгое нажатие
+                const cellDiv = e.currentTarget;
+                
                 if (touchTimer) {
                     clearTimeout(touchTimer);
                     touchTimer = null;
                 }
                 
-                const cellDiv = e.currentTarget;
-                cellDiv.style.transform = '';
+                cellDiv.style.backgroundColor = '';
+                cellDiv.style.boxShadow = '';
                 currentTouchCell = null;
+                longPressTriggered = false;
             }
 
             // --- Обработчики для мыши ---
